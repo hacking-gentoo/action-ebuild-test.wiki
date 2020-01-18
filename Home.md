@@ -52,4 +52,32 @@ src_install() {
     doins usr/lib/*
 }
 ```
+
+The special markers `GITHUB_REPOSITORY` and `GITHUB_REF` will be automatically replaced with appropriate values
+when the action is executed.
+
+### 3. Create a metadata.xml file
+
+`.gentoo/dev-libs/hacking-bash-lib/metadata.xml`
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+
+<pkgmetadata>
+    <maintainer type="person">
+        <email>overlay-maintainer@example.com</email>
+        <name>Overlay Maintainer</name>
+    </maintainer>
+    <upstream>
+        <maintainer>
+	    <email>default-package-maintainer@example.com</email>
+	    <name>Default Package Maintainer</name>
+	</maintainer>
+	<bugs-to>https://github.com/MADhacking/bash-outlogger/issues</bugs-to>
+	<doc>https://github.com/MADhacking/bash-outlogger</doc>
+    </upstream>
+</pkgmetadata>
+```
+
 ### 3. Add any overlays required for the build / test to an overlays file.
