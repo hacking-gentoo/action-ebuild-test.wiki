@@ -90,3 +90,83 @@ mad-hacking    https://github.com/MADhacking/overlay.git
 
 ### 5. (Optional) Add a `coverage.sh` script to generate test coverage reports.
 
+`.gentoo/coverage.sh`
+
+```bash
+#!/usr/bin/env bash
+
+kcov --bash-dont-parse-binary-dir \
+     --include-path=. \
+     /var/tmp/coverage \
+     bats -t tests
+```
+
+Your coverage script will need to output coverage reports to `/var/tmp/coverage`
+
+### 6. Create a GitHub workflow file
+
+`.github/workflows/run-ebuild-tests.yml`
+
+```yaml
+name: Ebuild Tests
+
+on:
+  push:
+    branches:
+      - '**'
+    tags-ignore:
+      - '*.*'
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.github/**'
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+    # Check out the repository
+    - uses: actions/checkout@master
+
+    # Prepare the environment
+    - name: Prepare
+      id: prepare
+      run: |
+        echo "::set-output name=datetime::$(date +"%Y%m%d%H%M")"
+        echo "::set-output name=workspace::${GITHUB_WORKSPACE}"
+        mkdir -p "${GITHUB_WORKSPACE}/distfiles" "${GITHUB_WORKSPACE}/binpkgs"
+
+    # Cache distfiles and binary packages
+    - name: Cache distfiles
+      id: cache-distfiles
+      uses: gerbal/always-cache@v1.0.3
+      with:
+        path: ${{ steps.prepare.outputs.workspace }}/distfiles
+        key: distfiles-${{ steps.prepare.outputs.datetime }}
+        restore-keys: |
+          distfiles-${{ steps.prepare.outputs.datetime }}
+          distfiles
+    - name: Cache binpkgs
+      id: cache-binpkgs
+      uses: gerbal/always-cache@v1.0.3
+      with:
+        path: ${{ steps.prepare.outputs.workspace }}/binpkgs
+        key: binpkgs-${{ steps.prepare.outputs.datetime }}
+        restore-keys: |
+          binpkgs-${{ steps.prepare.outputs.datetime }}
+          binpkgs
+
+    # Run the ebuild tests
+    - uses: hacking-gentoo/action-ebuild-test@v2
+      env:
+        # Optional code coverage token
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      with:
+        # Option security tokens / keys for automatic deployment
+        auth_token: ${{ secrets.PR_TOKEN }}
+        deploy_key: ${{ secrets.DEPLOY_KEY }}
+        overlay_repo: hacking-actions/overlay-playground    
+```
+
+### 7. (Optional) Create tokens / keys for automatic deployment
+
