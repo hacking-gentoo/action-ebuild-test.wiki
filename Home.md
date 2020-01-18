@@ -170,3 +170,17 @@ jobs:
 
 ### 7. (Optional) Create tokens / keys for automatic deployment
 
+#### Configuring `PR_TOKEN`
+
+The above workflow requires a [personal access token](https://help.github.com/en/github/authenticating-to-github/creating-a-personal-access-token-for-the-command-line) be configured for the user running the ebuild test action.
+
+This access token will need to be made available to the workflow using the [secrets](https://help.github.com/en/github/automating-your-workflow-with-github-actions/virtual-environments-for-github-actions#creating-and-using-secrets-encrypted-variables)
+feature and will be used to authenticate when creating a new pull request.
+
+#### Configuring `DEPLOY_KEY`
+
+The above workflow also requires a [deploy key](https://developer.github.com/v3/guides/managing-deploy-keys/#deploy-keys)
+be configured for the destination repository.
+
+This deploy key will also need to be made available to the workflow using the [secrets](https://help.github.com/en/github/automating-your-workflow-with-github-actions/virtual-environments-for-github-actions#creating-and-using-secrets-encrypted-variables)
+feature.
