@@ -80,4 +80,13 @@ when the action is executed.
 </pkgmetadata>
 ```
 
-### 3. Add any overlays required for the build / test to an overlays file.
+### 4. (Optional) Add any overlays required for the build / test to an overlays file.
+
+`.gentoo/overlays`
+
+```
+mad-hacking    https://github.com/MADhacking/overlay.git
+```
+
+### 5. (Optional) Add a `coverage.sh` script to generate test coverage reports.
+
